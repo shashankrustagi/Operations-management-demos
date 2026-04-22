@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Functions & Inequalities — Interactive Explainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a12;--panel:#12121e;--border:#2a2a3e;--accent1:#00e5ff;--accent2:#ff6b6b;--accent3:#a8ff78;--accent4:#ffd166;--text:#e8e8f0;--muted:#7070a0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;min-height:100vh;}
+  .progress-bar{height:2px;background:var(--border);position:fixed;top:0;left:0;right:0;z-index:200;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent3));width:33%;transition:width .4s ease;}
+  header{padding:1.3rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;background:rgba(10,10,18,.95);backdrop-filter:blur(12px);}
+  header h1{font-size:.95rem;font-weight:800;letter-spacing:.05em;color:var(--accent1);text-transform:uppercase;}
+  .chapter-nav{display:flex;gap:.4rem;flex-wrap:wrap;}
+  .chapter-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:.32rem .7rem;font-family:'Space Mono',monospace;font-size:.67rem;cursor:pointer;border-radius:4px;transition:all .2s;}
+  .chapter-btn:hover,.chapter-btn.active{border-color:var(--accent1);color:var(--accent1);background:rgba(0,229,255,.07);}
+  .chapter{display:none;}.chapter.active{display:block;}
+  .hero{padding:2.2rem 2rem 1.8rem;display:grid;grid-template-columns:1fr 1.05fr;gap:2rem;align-items:center;border-bottom:1px solid var(--border);}
+  .hero-text h2{font-size:2.4rem;font-weight:800;line-height:1.05;background:linear-gradient(135deg,var(--accent1),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.7rem;}
+  .hero-text p{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);line-height:1.75;}
+  .hero-formula{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.6rem;text-align:center;position:relative;overflow:hidden;}
+  .hero-formula::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,.08),transparent 70%);}
+  .big-eq{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--accent1);animation:pulse-glow 3s ease-in-out infinite;}
+  @keyframes pulse-glow{0%,100%{text-shadow:0 0 20px rgba(0,229,255,.3);}50%{text-shadow:0 0 40px rgba(0,229,255,.7),0 0 80px rgba(0,229,255,.3);}}
+  .eq-label{font-size:.72rem;color:var(--muted);margin-top:.6rem;font-family:'Space Mono',monospace;}
+  .demo-section{padding:1.8rem 2rem;border-top:1px solid var(--border);}
+  .demo-section h2{font-size:1.25rem;font-weight:800;margin-bottom:.25rem;}
+  .demo-subtitle{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:1.3rem;}
+  .two-col{display:grid;grid-template-columns:1fr 320px;gap:1.8rem;align-items:start;}
+  .two-col-sm{display:grid;grid-template-columns:1fr 280px;gap:1.8rem;align-items:start;}
+  canvas{width:100%;border-radius:8px;border:1px solid var(--border);display:block;}
+  .controls{background:var(--panel);border-radius:10px;padding:1.3rem;border:1px solid var(--border);}
+  .controls h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.9rem;font-family:'Space Mono',monospace;}
+  .slider-group{margin-bottom:1.1rem;}
+  .slider-label{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.78rem;margin-bottom:.35rem;}
+  .slider-label span:last-child{color:var(--accent1);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--accent1);height:4px;cursor:pointer;}
+  .info-box{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.2);border-radius:8px;padding:.85rem;font-family:'Space Mono',monospace;font-size:.74rem;color:var(--text);line-height:1.7;margin-top:.7rem;}
+  .highlight{color:var(--accent1);font-weight:700;}
+  .steps-row{display:flex;gap:.7rem;margin-top:1.3rem;overflow-x:auto;padding-bottom:.4rem;}
+  .step-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;min-width:165px;flex-shrink:0;cursor:pointer;transition:all .2s;}
+  .step-card.active-step{border-color:var(--accent3);background:rgba(168,255,120,.06);}
+  .step-card:hover{border-color:var(--accent3);}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.7rem;margin-bottom:.55rem;font-weight:700;}
+  .step-card.active-step .step-num{background:var(--accent3);color:#000;}
+  .step-card h4{font-size:.8rem;margin-bottom:.3rem;}
+  .step-card p{font-size:.7rem;color:var(--muted);font-family:'Space Mono',monospace;line-height:1.5;}
+  .ineq-controls{display:flex;flex-direction:column;gap:.85rem;}
+  .ineq-btn-group{display:flex;gap:.4rem;flex-wrap:wrap;}
+  .ineq-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:.38rem .75rem;font-family:'Space Mono',monospace;font-size:.73rem;cursor:pointer;border-radius:6px;transition:all .2s;}
+  .ineq-btn:hover,.ineq-btn.active{border-color:var(--accent2);color:var(--accent2);background:rgba(255,107,107,.08);}
+  .ineq-label{font-size:.7rem;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:.28rem;text-transform:uppercase;letter-spacing:.07em;}
+  .four-col{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-top:1.4rem;}
+  .concept-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1.1rem;animation:fadeInUp .5s ease backwards;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .concept-card:nth-child(1){animation-delay:.05s;}.concept-card:nth-child(2){animation-delay:.1s;}.concept-card:nth-child(3){animation-delay:.15s;}.concept-card:nth-child(4){animation-delay:.2s;}
+  .concept-icon{font-size:1.3rem;margin-bottom:.55rem;}
+  .concept-card h4{font-size:.82rem;margin-bottom:.3rem;}
+  .concept-card p{font-size:.7rem;color:var(--muted);font-family:'Space Mono',monospace;line-height:1.5;}
+  .eq-list{display:flex;flex-direction:column;gap:.65rem;margin-bottom:1rem;}
+  .eq-item{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-family:'Space Mono',monospace;font-size:.82rem;display:flex;align-items:center;gap:.65rem;cursor:pointer;transition:all .2s;}
+  .eq-item.eq-active{border-color:var(--accent4);}
+  .eq-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .solution-badge{background:rgba(168,255,120,.1);border:1px solid var(--accent3);border-radius:8px;padding:.85rem;font-family:'Space Mono',monospace;text-align:center;margin-top:.75rem;}
+  .sol-label{font-size:.66rem;color:var(--muted);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.08em;}
+  .sol-val{color:var(--accent3);font-size:1rem;font-weight:700;}
+  .canvas-panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1.3rem;}
+  .canvas-panel h4{font-size:.72rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.9rem;}
+  .footer-nav{padding:1.6rem 2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .nav-btn{background:none;border:1px solid var(--border);color:var(--text);padding:.55rem 1.3rem;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;border-radius:6px;transition:all .2s;}
+  .nav-btn:hover{border-color:var(--accent1);color:var(--accent1);}
+  .nav-btn.primary{background:var(--accent1);color:#000;border-color:var(--accent1);}
+  .nav-btn.primary:hover{background:transparent;color:var(--accent1);}
+  hr.sec{border:none;border-top:1px solid var(--border);}
+  @media(max-width:880px){.hero,.two-col,.two-col-sm{grid-template-columns:1fr;}.four-col{grid-template-columns:repeat(2,1fr);}.hero-text h2{font-size:1.8rem;}.chapter-nav .chapter-btn{font-size:.6rem;padding:.28rem .5rem;}}
+</style>
+</head>
+<body>
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+<header>
+  <h1>⟨ Math Concepts ⟩</h1>
+  <div class="chapter-nav">
+    <button class="chapter-btn active" onclick="showChapter(0,this)">01 Linear Functions</button>
+    <button class="chapter-btn" onclick="showChapter(1,this)">02 Inequalities</button>
+    <button class="chapter-btn" onclick="showChapter(2,this)">03 Systems</button>
+  </div>
+  <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);text-align:right;line-height:1.65;flex-shrink:0;">
+    made by<br><span style="color:var(--accent3);font-weight:700;">Shashank Rustagi</span><br>
+    <span style="color:var(--muted);font-size:.6rem;">GSCM 2027</span>
+  </div>
+</header>
+
+<!-- ═══════════ CH1: LINEAR FUNCTIONS ═══════════ -->
+<div class="chapter active" id="ch0">
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Linear Functions</h2>
+      <p>A function whose graph is a straight line.<br>
+      Two parameters control everything: <span style="color:var(--accent1)">slope m</span> and <span style="color:var(--accent3)">y-intercept b</span>.<br><br>
+      Explore all 6 concepts using the interactive sections below.</p>
+    </div>
+    <div class="hero-formula">
+      <div class="big-eq" id="eq-display">f(x) = 1.0x + 0.0</div>
+      <div class="eq-label">slope-intercept form</div>
+    </div>
+  </div>
+
+  <!-- 1A slope/intercept -->
+  <div class="demo-section">
+    <h2>1A — Slope &amp; Y-Intercept</h2>
+    <p class="demo-subtitle">// Drag the sliders — the line updates in real time</p>
+    <div class="two-col">
+      <canvas id="linearCanvas" width="560" height="390"></canvas>
+      <div class="controls">
+        <h4>Parameters</h4>
+        <div class="slider-group">
+          <div class="slider-label"><span>slope <em>m</em></span><span id="m-val">1.0</span></div>
+          <input type="range" id="slope" min="-5" max="5" value="1" step="0.1" oninput="updateLinear()">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>y-intercept <em>b</em></span><span id="b-val">0.0</span></div>
+          <input type="range" id="intercept" min="-8" max="8" value="0" step="0.5" oninput="updateLinear()">
+        </div>
+        <div class="info-box" id="line-info">Loading...</div>
+      </div>
+    </div>
+    <div class="steps-row">
+      <div class="step-card active-step" onclick="setLinStep(0,this)"><div class="step-num">1</div><h4>Slope (Rise/Run)</h4><p>m = Δy/Δx. See rise &amp; run annotated on graph.</p></div>
+      <div class="step-card" onclick="setLinStep(1,this)"><div class="step-num">2</div><h4>Y-Intercept</h4><p>f(0) = b. The starting point on the y-axis.</p></div>
+      <div class="step-card" onclick="setLinStep(2,this)"><div class="step-num">3</div><h4>Vertical Stretch</h4><p>Larger |m| = steeper. Shows f(x)=3x, x, ½x family.</p></div>
+      <div class="step-card" onclick="setLinStep(3,this)"><div class="step-num">4</div><h4>Vertical Shift</h4><p>Adding b shifts entire line up/down without changing slope.</p></div>
+      <div class="step-card" onclick="setLinStep(4,this)"><div class="step-num">5</div><h4>Parallel Lines</h4><p>Same slope m, different b. Lines never meet.</p></div>
+      <div class="step-card" onclick="setLinStep(5,this)"><div class="step-num">6</div><h4>Perpendicular</h4><p>m₁ × m₂ = −1. Lines meet at exactly 90°.</p></div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 1B horizontal/vertical -->
+  <div class="demo-section">
+    <h2>1B — Horizontal &amp; Vertical Lines</h2>
+    <p class="demo-subtitle">// y = b is a horizontal line (m=0). x = a is a vertical line (undefined slope).</p>
+    <div class="two-col">
+      <canvas id="hvCanvas" width="560" height="320"></canvas>
+      <div class="controls">
+        <h4>Line Type</h4>
+        <div class="ineq-btn-group" style="margin-bottom:.9rem;">
+          <button class="ineq-btn active" id="hvH" onclick="setHV('h',this)" style="border-color:var(--accent3);color:var(--accent3);background:rgba(168,255,120,.08)">y = b (horizontal)</button>
+          <button class="ineq-btn" id="hvV" onclick="setHV('v',this)">x = a (vertical)</button>
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span id="hv-lbl">value b</span><span id="hv-val">2</span></div>
+          <input type="range" id="hv-slider" min="-5" max="5" value="2" step="1" oninput="updateHV()" style="accent-color:var(--accent3)">
+        </div>
+        <div class="info-box" id="hv-info" style="border-color:rgba(168,255,120,.2);background:rgba(168,255,120,.05);">...</div>
+      </div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 1C two-point -->
+  <div class="demo-section">
+    <h2>1C — Line from Two Points</h2>
+    <p class="demo-subtitle">// m = (y₂−y₁)/(x₂−x₁), then b = y₁ − m·x₁</p>
+    <div class="two-col">
+      <canvas id="twoPointCanvas" width="560" height="370"></canvas>
+      <div class="controls">
+        <h4>Point 1 <span style="color:var(--accent4);">●</span></h4>
+        <div class="slider-group">
+          <div class="slider-label"><span>x₁</span><span id="x1v" style="color:var(--accent4);">-3</span></div>
+          <input type="range" id="x1" min="-6" max="-1" value="-3" step="1" oninput="updateTP()" style="accent-color:var(--accent4)">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>y₁</span><span id="y1v" style="color:var(--accent4);">-2</span></div>
+          <input type="range" id="y1" min="-6" max="6" value="-2" step="1" oninput="updateTP()" style="accent-color:var(--accent4)">
+        </div>
+        <h4 style="margin-top:.7rem;">Point 2 <span style="color:var(--accent2);">●</span></h4>
+        <div class="slider-group">
+          <div class="slider-label"><span>x₂</span><span id="x2v" style="color:var(--accent2);">3</span></div>
+          <input type="range" id="x2" min="1" max="6" value="3" step="1" oninput="updateTP()" style="accent-color:var(--accent2)">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>y₂</span><span id="y2v" style="color:var(--accent2);">4</span></div>
+          <input type="range" id="y2" min="-6" max="6" value="4" step="1" oninput="updateTP()" style="accent-color:var(--accent2)">
+        </div>
+        <div class="info-box" id="tp-info">...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <div></div>
+    <button class="nav-btn primary" onclick="showChapter(1,document.querySelectorAll('.chapter-btn')[1])">Next: Inequalities →</button>
+  </div>
+</div>
+
+<!-- ═══════════ CH2: INEQUALITIES ═══════════ -->
+<div class="chapter" id="ch1">
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Linear Inequalities</h2>
+      <p>Not every relationship is an equality.<br>Inequalities define <span style="color:var(--accent2)">regions</span>, not just lines.<br><br>
+      Key rule: <span style="color:var(--accent4)">flip the sign</span> when multiplying/dividing by a negative.</p>
+    </div>
+    <div class="hero-formula">
+      <div class="big-eq" style="color:var(--accent2);animation:none;text-shadow:0 0 30px rgba(255,107,107,.4);">ax + b &lt; c</div>
+      <div class="eq-label">linear inequality — one variable</div>
+    </div>
+  </div>
+
+  <!-- 2A number line -->
+  <div class="demo-section">
+    <h2>2A — One Variable: Number Line</h2>
+    <p class="demo-subtitle">// Solution sets for x &lt; a, x ≤ a, x &gt; a, x ≥ a</p>
+    <div class="two-col">
+      <div class="canvas-panel">
+        <h4>Solution on Number Line</h4>
+        <canvas id="ineqCanvas" width="500" height="110"></canvas>
+      </div>
+      <div class="ineq-controls">
+        <div>
+          <div class="ineq-label">Inequality type</div>
+          <div class="ineq-btn-group" id="ig0">
+            <button class="ineq-btn active" onclick="setIneq('lt',this)">x &lt; a</button>
+            <button class="ineq-btn" onclick="setIneq('lte',this)">x ≤ a</button>
+            <button class="ineq-btn" onclick="setIneq('gt',this)">x &gt; a</button>
+            <button class="ineq-btn" onclick="setIneq('gte',this)">x ≥ a</button>
+          </div>
+        </div>
+        <div>
+          <div class="slider-label" style="font-family:'Space Mono',monospace;font-size:.78rem;margin-bottom:.35rem;">
+            <span>value a</span><span id="ineq-a-val" style="color:var(--accent2);font-weight:700;">2</span>
+          </div>
+          <input type="range" id="ineq-a" min="-6" max="6" value="2" step="1" oninput="updateIneq()" style="accent-color:var(--accent2)">
+        </div>
+        <div class="info-box" style="border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.05);"><span id="ineq-info"></span></div>
+      </div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 2B double inequality -->
+  <div class="demo-section">
+    <h2>2B — Double Inequality (Bounded Interval)</h2>
+    <p class="demo-subtitle">// e.g. −1 ≤ x &lt; 2 → solution is a finite interval between two bounds</p>
+    <div class="two-col">
+      <div class="canvas-panel">
+        <h4>Bounded Region on Number Line</h4>
+        <canvas id="doubleIneqCanvas" width="500" height="120"></canvas>
+      </div>
+      <div class="controls">
+        <h4>Bounds</h4>
+        <div class="slider-group">
+          <div class="slider-label"><span>left bound L</span><span id="dl-val" style="color:var(--accent3);">-3</span></div>
+          <input type="range" id="d-left" min="-8" max="-1" value="-3" step="1" oninput="updateDouble()" style="accent-color:var(--accent3)">
+        </div>
+        <div class="slider-group">
+          <div class="slider-label"><span>right bound R</span><span id="dr-val" style="color:var(--accent4);">4</span></div>
+          <input type="range" id="d-right" min="1" max="8" value="4" step="1" oninput="updateDouble()" style="accent-color:var(--accent4)">
+        </div>
+        <div style="display:flex;gap:1rem;margin-bottom:.3rem;">
+          <div>
+            <div class="ineq-label">Left bound</div>
+            <div class="ineq-btn-group" id="ig2">
+              <button class="ineq-btn active" onclick="setDL('lte',this)">L ≤ x</button>
+              <button class="ineq-btn" onclick="setDL('lt',this)">L &lt; x</button>
+            </div>
+          </div>
+          <div>
+            <div class="ineq-label">Right bound</div>
+            <div class="ineq-btn-group" id="ig3">
+              <button class="ineq-btn active" onclick="setDR('lt',this)">x &lt; R</button>
+              <button class="ineq-btn" onclick="setDR('lte',this)">x ≤ R</button>
+            </div>
+          </div>
+        </div>
+        <div class="info-box" id="double-info" style="border-color:rgba(168,255,120,.2);background:rgba(168,255,120,.04);">...</div>
+      </div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 2C 2D half-plane -->
+  <div class="demo-section">
+    <h2>2C — Two Variables: Half-Plane</h2>
+    <p class="demo-subtitle">// A line divides the plane into 2 half-planes; one satisfies the inequality</p>
+    <div class="two-col">
+      <canvas id="twoDCanvas" width="540" height="350"></canvas>
+      <div class="ineq-controls">
+        <div>
+          <div class="ineq-label">Direction</div>
+          <div class="ineq-btn-group" id="ig4">
+            <button class="ineq-btn active" onclick="set2DIneq('below',this)">3x+2y &lt; 6</button>
+            <button class="ineq-btn" onclick="set2DIneq('above',this)">3x+2y &gt; 6</button>
+          </div>
+        </div>
+        <div class="info-box" id="twod-info" style="border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.05);">...</div>
+        <div style="font-size:.7rem;font-family:'Space Mono',monospace;color:var(--muted);line-height:1.65;padding:.75rem;background:var(--panel);border-radius:8px;border:1px solid var(--border);">
+          <strong style="color:var(--text)">Steps:</strong><br>
+          1. Draw boundary line 3x+2y=6<br>
+          2. Pick test point (0,0)<br>
+          3. Check: 0+0=0 &lt; 6? Yes ✓<br>
+          4. Shade the side containing (0,0)
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 2D feasible region -->
+  <div class="demo-section">
+    <h2>2D — System of Inequalities: Feasible Region</h2>
+    <p class="demo-subtitle">// Intersection of all shaded regions — the foundation of Linear Programming &amp; OR</p>
+    <div class="two-col">
+      <canvas id="feasCanvas" width="540" height="400"></canvas>
+      <div class="controls">
+        <h4>Toggle Constraints</h4>
+        <div id="feas-toggles" style="display:flex;flex-direction:column;gap:.45rem;margin-bottom:1rem;"></div>
+        <div class="info-box" id="feas-info" style="border-color:rgba(255,209,102,.2);background:rgba(255,209,102,.04);">
+          The <span style="color:var(--accent4)">white polygon</span> is the feasible region — every point here satisfies ALL constraints simultaneously.<br><br>
+          Corner points are key in LP — the optimal solution always lies at a vertex.
+        </div>
+      </div>
+    </div>
+    <div class="four-col">
+      <div class="concept-card"><div class="concept-icon">📏</div><h4>Strict ( &lt; / &gt; )</h4><p>Boundary NOT included. Drawn as dotted line.</p></div>
+      <div class="concept-card"><div class="concept-icon">📐</div><h4>Slack ( ≤ / ≥ )</h4><p>Boundary IS included. Drawn as solid line.</p></div>
+      <div class="concept-card"><div class="concept-icon">🔄</div><h4>Flip the Sign</h4><p>Multiply/divide by negative → reverse inequality direction.</p></div>
+      <div class="concept-card"><div class="concept-icon">🗺️</div><h4>Feasible Region</h4><p>Area satisfying ALL constraints. Basis of OR / LP.</p></div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="nav-btn" onclick="showChapter(0,document.querySelectorAll('.chapter-btn')[0])">← Linear Functions</button>
+    <button class="nav-btn primary" onclick="showChapter(2,document.querySelectorAll('.chapter-btn')[2])">Next: Systems →</button>
+  </div>
+</div>
+
+<!-- ═══════════ CH3: SYSTEMS ═══════════ -->
+<div class="chapter" id="ch2">
+  <div class="hero">
+    <div class="hero-text">
+      <h2>Systems of Equations</h2>
+      <p>Two or more equations solved simultaneously.<br>
+      The solution is the <span style="color:var(--accent4)">intersection point</span> satisfying all equations.<br><br>
+      Three possible outcomes: unique, none, or infinitely many.</p>
+    </div>
+    <div class="hero-formula">
+      <div style="font-family:'Space Mono',monospace;font-size:1.3rem;color:var(--accent4);line-height:1.9;">
+        2x + y = 15<br>3x − y = 5
+      </div>
+      <div class="eq-label">system of 2 equations in 2 unknowns</div>
+    </div>
+  </div>
+
+  <!-- 3A graphical -->
+  <div class="demo-section">
+    <h2>3A — Graphical Solution &amp; System Types</h2>
+    <p class="demo-subtitle">// Two lines — find where they cross (or don't)</p>
+    <div class="two-col-sm">
+      <canvas id="sysCanvas" width="520" height="410"></canvas>
+      <div>
+        <div class="eq-list">
+          <div class="eq-item eq-active" onclick="toggleEq(0,this)">
+            <div class="eq-dot" style="background:var(--accent1)"></div>
+            <div><div style="font-size:.8rem">Line 1</div><div style="color:var(--muted);font-size:.75rem" id="sys-eq1-lbl">2x + y = 15</div></div>
+          </div>
+          <div class="eq-item eq-active" onclick="toggleEq(1,this)">
+            <div class="eq-dot" style="background:var(--accent2)"></div>
+            <div><div style="font-size:.8rem">Line 2</div><div style="color:var(--muted);font-size:.75rem" id="sys-eq2-lbl">3x − y = 5</div></div>
+          </div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:.71rem;color:var(--muted);line-height:1.9;padding:.85rem;background:var(--panel);border-radius:8px;border:1px solid var(--border);margin-bottom:.75rem;" id="sys-steps-box">
+          From eq2: y=3x−5<br>
+          Into eq1: 2x+(3x−5)=15<br>
+          → 5x=20 → <span style="color:var(--accent4)">x=4</span><br>
+          → y=3(4)−5=<span style="color:var(--accent4)">7</span>
+        </div>
+        <div class="solution-badge" id="sys-sol-badge">
+          <div class="sol-label">Solution</div>
+          <div class="sol-val">(4, 7)</div>
+          <div style="font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-top:.3rem;">2(4)+7=15 ✓ &nbsp; 3(4)−7=5 ✓</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <div class="ineq-label">System type</div>
+          <div class="ineq-btn-group" id="sys-type-group">
+            <button class="ineq-btn active" onclick="setSysType('independent',this)" style="font-size:.7rem">Independent</button>
+            <button class="ineq-btn" onclick="setSysType('parallel',this)" style="font-size:.7rem">Inconsistent</button>
+            <button class="ineq-btn" onclick="setSysType('coincident',this)" style="font-size:.7rem">Dependent</button>
+          </div>
+          <div class="info-box" id="sys-info" style="margin-top:.65rem;">
+            <span style="color:var(--accent3)">Independent:</span> One unique solution. Lines cross at exactly one point.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="sec">
+
+  <!-- 3B matrix -->
+  <div class="demo-section">
+    <h2>3B — Matrix Representation</h2>
+    <p class="demo-subtitle">// Any system Ax = b can be written as a coefficient matrix and an augmented matrix</p>
+    <div class="two-col-sm">
+      <canvas id="matrixCanvas" width="520" height="320"></canvas>
+      <div class="controls">
+        <h4>System Size</h4>
+        <div class="ineq-btn-group" id="mat-type-group" style="margin-bottom:1rem;">
+          <button class="ineq-btn active" onclick="setMatrix('2x2',this)" style="font-size:.7rem">2×2 System</button>
+          <button class="ineq-btn" onclick="setMatrix('3x3',this)" style="font-size:.7rem">3×3 System</button>
+        </div>
+        <div class="info-box" style="line-height:1.9;">
+          <span style="color:var(--accent1)">Ax = b</span><br>
+          A = coefficient matrix<br>x = variable vector<br>b = constant vector<br><br>
+          <span style="color:var(--muted);font-size:.68rem;">Solution methods:<br>Gaussian Elimination<br>LU Decomposition<br>Gauss-Seidel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="nav-btn" onclick="showChapter(1,document.querySelectorAll('.chapter-btn')[1])">← Inequalities</button>
+    <button class="nav-btn primary" onclick="showChapter(0,document.querySelectorAll('.chapter-btn')[0])">↺ Start Over</button>
+  </div>
+</div>
+
+<script>
+// ── NAV ──────────────────────────────────────────────────────────────────────
+function showChapter(idx,btn){
+  document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.chapter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ch'+idx).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('progress').style.width=((idx+1)/3*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(idx===0)setTimeout(()=>{updateLinear();updateHV();updateTP();},60);
+  if(idx===1)setTimeout(()=>{updateIneq();updateDouble();draw2DIneq();buildFeasToggles();drawFeasible();},60);
+  if(idx===2)setTimeout(()=>{drawSystem();drawMatrix();},60);
+}
+
+// ── GRID UTILITY ─────────────────────────────────────────────────────────────
+function drawGrid(ctx,cx,cy,sc,W,H){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d0d1b';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+  for(let x=cx%sc;x<W;x+=sc){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=cy%sc;y<H;y+=sc){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='10px Space Mono,monospace';ctx.textAlign='center';
+  for(let i=-12;i<=12;i++){
+    if(!i)continue;
+    const px=cx+i*sc,py=cy+i*sc;
+    if(px>8&&px<W-8){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,cy-3);ctx.lineTo(px,cy+3);ctx.stroke();if(!(i%2))ctx.fillText(i,px,cy+14);}
+    if(py>8&&py<H-8){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-3,py);ctx.lineTo(cx+3,py);ctx.stroke();if(!(i%2)){ctx.textAlign='right';ctx.fillText(-i,cx-5,py+4);ctx.textAlign='center';}}
+  }
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  ctx.beginPath();ctx.moveTo(W-2,cy);ctx.lineTo(W-10,cy-5);ctx.lineTo(W-10,cy+5);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx,2);ctx.lineTo(cx-5,10);ctx.lineTo(cx+5,10);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px Syne,sans-serif';
+  ctx.fillText('x',W-8,cy-8);ctx.textAlign='left';ctx.fillText('y',cx+8,13);
+}
+function drawLine(ctx,cx,cy,sc,m,b,color,lw,W,H){
+  ctx.strokeStyle=color;ctx.lineWidth=lw;
+  const xL=(-cx/sc)-2,xR=(W-cx)/sc+2;
+  ctx.beginPath();ctx.moveTo(cx+xL*sc,cy-(m*xL+b)*sc);ctx.lineTo(cx+xR*sc,cy-(m*xR+b)*sc);ctx.stroke();
+}
+
+// ── CH1A LINEAR ───────────────────────────────────────────────────────────────
+let linStep=0;
+function updateLinear(){
+  const m=parseFloat(document.getElementById('slope').value);
+  const b=parseFloat(document.getElementById('intercept').value);
+  document.getElementById('m-val').textContent=m.toFixed(1);
+  document.getElementById('b-val').textContent=b.toFixed(1);
+  document.getElementById('eq-display').textContent=`f(x) = ${m.toFixed(1)}x ${b>=0?'+':'−'} ${Math.abs(b).toFixed(1)}`;
+  const t=m>0?'<span class="highlight">Increasing</span> (m&gt;0)':m<0?'<span class="highlight">Decreasing</span> (m&lt;0)':'<span class="highlight">Constant</span> (m=0)';
+  document.getElementById('line-info').innerHTML=`${t}<br>y-intercept: <span class="highlight">(0, ${b.toFixed(1)})</span><br>Rise/Run = <span class="highlight">${m.toFixed(1)}/1</span>`;
+  drawLinear();
+}
+function drawLinear(){
+  const cv=document.getElementById('linearCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2,sc=42;
+  drawGrid(ctx,cx,cy,sc,W,H);
+  const m=parseFloat(document.getElementById('slope').value);
+  const b=parseFloat(document.getElementById('intercept').value);
+  // step overlays
+  if(linStep===2){
+    [[3,'rgba(255,100,100,.35)'],[1,'rgba(100,200,255,.35)'],[.5,'rgba(100,255,150,.3)'],[-.5,'rgba(200,100,255,.25)'],[-1,'rgba(255,180,50,.3)'],[-3,'rgba(255,100,100,.25)']].forEach(([mm,col])=>{
+      drawLine(ctx,cx,cy,sc,mm,0,col,1.5,W,H);
+    });
+    ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='9px Space Mono,monospace';ctx.textAlign='left';
+    [[3,3,'#ff6464'],[1,1,'#64c8ff'],[.5,.5,'#64ff96']].forEach(([mm,yAt,col])=>{ctx.fillStyle=col;ctx.fillText(`m=${mm}`,cx+5*sc,(cy-mm*5*sc)-5);});
+  }
+  if(linStep===3){
+    [-4,-2,0,2,4].forEach(bb=>{
+      const a=bb===0?.6:Math.abs(bb)===2?.35:.22;
+      drawLine(ctx,cx,cy,sc,1,bb,`rgba(255,209,102,${a})`,1.2,W,H);
+    });
+    ctx.fillStyle='rgba(255,209,102,.5)';ctx.font='9px Space Mono,monospace';ctx.textAlign='left';
+    ctx.fillText('b=+4',cx+50,cy-5*sc-5);ctx.fillText('b=−4',cx+50,cy+5*sc+12);
+  }
+  if(linStep===4){
+    drawLine(ctx,cx,cy,sc,m,b+3.5,'rgba(100,200,255,.4)',1.5,W,H);
+    drawLine(ctx,cx,cy,sc,m,b-3.5,'rgba(100,200,255,.4)',1.5,W,H);
+    ctx.fillStyle='rgba(100,200,255,.5)';ctx.font='9px Space Mono,monospace';ctx.textAlign='center';
+    ctx.fillText('parallel — same slope',cx+80,cy-22);
+  }
+  if(linStep===5){
+    if(m!==0){const mp=-1/m;drawLine(ctx,cx,cy,sc,mp,0,'rgba(255,107,107,.6)',2,W,H);
+    ctx.fillStyle='rgba(255,107,107,.7)';ctx.font='10px Space Mono,monospace';ctx.textAlign='left';
+    ctx.fillText(`perp: m=${mp.toFixed(2)}`,cx+10,cy-mp*5*sc-8);}
+  }
+  // main line
+  drawLine(ctx,cx,cy,sc,m,b,'#00e5ff',2.5,W,H);
+  // y-intercept dot
+  ctx.beginPath();ctx.arc(cx,cy-b*sc,5,0,Math.PI*2);ctx.fillStyle='#a8ff78';ctx.fill();
+  ctx.fillStyle='#a8ff78';ctx.font='11px Space Mono,monospace';ctx.textAlign='left';ctx.fillText(`(0,${b.toFixed(1)})`,cx+8,cy-b*sc-8);
+  // slope annotation
+  if(linStep<=1&&m!==0){
+    const x0=1,y0=m+b,x1=2,y1=m*2+b;
+    const px0=cx+x0*sc,py0=cy-y0*sc,px1=cx+x1*sc,py1=cy-y1*sc;
+    ctx.strokeStyle='rgba(255,209,102,.7)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(px1,py0);ctx.stroke();
+    ctx.strokeStyle='rgba(168,255,120,.7)';ctx.beginPath();ctx.moveTo(px1,py0);ctx.lineTo(px1,py1);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ffd166';ctx.font='10px Space Mono,monospace';ctx.textAlign='center';
+    ctx.fillText('run=1',(px0+px1)/2,py0+14);
+    ctx.fillStyle='#a8ff78';ctx.textAlign='left';ctx.fillText(`rise=${m.toFixed(1)}`,px1+5,(py0+py1)/2+4);
+  }
+}
+function setLinStep(i,el){linStep=i;document.querySelectorAll('#ch0 .step-card').forEach(c=>c.classList.remove('active-step'));el.classList.add('active-step');drawLinear();}
+
+// ── CH1B HORIZONTAL/VERTICAL ─────────────────────────────────────────────────
+let hvMode='h';
+function setHV(mode,btn){
+  hvMode=mode;
+  document.getElementById('hvH').classList.remove('active');document.getElementById('hvH').style.cssText='';
+  document.getElementById('hvV').classList.remove('active');document.getElementById('hvV').style.cssText='';
+  btn.classList.add('active');btn.style.borderColor='var(--accent3)';btn.style.color='var(--accent3)';btn.style.background='rgba(168,255,120,.08)';
+  document.getElementById('hv-lbl').textContent=mode==='h'?'value b':'value a';
+  updateHV();
+}
+function updateHV(){
+  const v=parseInt(document.getElementById('hv-slider').value);
+  document.getElementById('hv-val').textContent=v;
+  document.getElementById('hv-info').innerHTML=hvMode==='h'
+    ?`<span style="color:var(--accent3)">Horizontal line</span> y=${v}.<br>Slope m=0. Constant function.<br>f(x)=${v} for all x.`
+    :`<span style="color:var(--accent3)">Vertical line</span> x=${v}.<br>Slope is <span style="color:var(--accent2)">undefined</span>.<br>NOT a function — fails vertical line test.`;
+  drawHV();
+}
+function drawHV(){
+  const cv=document.getElementById('hvCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2,sc=38;
+  drawGrid(ctx,cx,cy,sc,W,H);
+  const v=parseInt(document.getElementById('hv-slider').value);
+  ctx.strokeStyle='#a8ff78';ctx.lineWidth=2.5;
+  if(hvMode==='h'){
+    const py=cy-v*sc;ctx.beginPath();ctx.moveTo(10,py);ctx.lineTo(W-10,py);ctx.stroke();
+    ctx.fillStyle='#a8ff78';ctx.font='bold 12px Space Mono,monospace';ctx.textAlign='left';ctx.fillText(`y = ${v}   (horizontal — slope = 0)`,cx-40,py-10);
+    for(let i=-4;i<=4;i++){const px=cx+i*sc;ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fillStyle='rgba(168,255,120,.5)';ctx.fill();}
+  } else {
+    const px=cx+v*sc;ctx.beginPath();ctx.moveTo(px,10);ctx.lineTo(px,H-10);ctx.stroke();
+    ctx.fillStyle='#a8ff78';ctx.font='bold 12px Space Mono,monospace';ctx.textAlign='left';ctx.fillText(`x = ${v}   (vertical — slope undefined)`,px+8,cy-30);
+    ctx.fillStyle='rgba(255,107,107,.6)';ctx.font='10px Space Mono,monospace';ctx.fillText('⚠ Not a function',px+8,cy-14);
+  }
+}
+
+// ── CH1C TWO-POINT ────────────────────────────────────────────────────────────
+function updateTP(){
+  const x1=parseInt(document.getElementById('x1').value);
+  const y1=parseInt(document.getElementById('y1').value);
+  const x2=parseInt(document.getElementById('x2').value);
+  const y2=parseInt(document.getElementById('y2').value);
+  ['x1v','y1v','x2v','y2v'].forEach((id,i)=>document.getElementById(id).textContent=[x1,y1,x2,y2][i]);
+  if(x1===x2){document.getElementById('tp-info').innerHTML=`x₁=x₂ → <span style="color:var(--accent2)">Vertical line</span> x=${x1}.<br>Slope undefined.`;drawTP(x1,y1,x2,y2,null,null);return;}
+  const m=(y2-y1)/(x2-x1),b=y1-m*x1;
+  document.getElementById('tp-info').innerHTML=
+    `m = (${y2}−${y1})/(${x2}−${x1}) = <span class="highlight">${m.toFixed(2)}</span><br>`+
+    `b = ${y1} − ${m.toFixed(2)}×${x1} = <span class="highlight">${b.toFixed(2)}</span><br>`+
+    `f(x) = <span class="highlight">${m.toFixed(2)}x ${b>=0?'+':'−'} ${Math.abs(b).toFixed(2)}</span>`;
+  drawTP(x1,y1,x2,y2,m,b);
+}
+function drawTP(x1,y1,x2,y2,m,b){
+  const cv=document.getElementById('twoPointCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2,sc=40;
+  drawGrid(ctx,cx,cy,sc,W,H);
+  if(m!==null){drawLine(ctx,cx,cy,sc,m,b,'#00e5ff',2.5,W,H);}
+  else{const px=cx+x1*sc;ctx.strokeStyle='#00e5ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(px,10);ctx.lineTo(px,H-10);ctx.stroke();}
+  const p1x=cx+x1*sc,p1y=cy-y1*sc;
+  ctx.beginPath();ctx.arc(p1x,p1y,7,0,Math.PI*2);ctx.fillStyle='#ffd166';ctx.fill();
+  ctx.fillStyle='#ffd166';ctx.font='bold 11px Space Mono,monospace';ctx.textAlign='left';ctx.fillText(`P₁(${x1},${y1})`,p1x+10,p1y-8);
+  const p2x=cx+x2*sc,p2y=cy-y2*sc;
+  ctx.beginPath();ctx.arc(p2x,p2y,7,0,Math.PI*2);ctx.fillStyle='#ff6b6b';ctx.fill();
+  ctx.fillStyle='#ff6b6b';ctx.fillText(`P₂(${x2},${y2})`,p2x+10,p2y-8);
+  if(m!==null&&x2!==x1){
+    ctx.strokeStyle='rgba(255,209,102,.6)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(p1x,p1y);ctx.lineTo(p2x,p1y);ctx.stroke();
+    ctx.strokeStyle='rgba(168,255,120,.6)';ctx.beginPath();ctx.moveTo(p2x,p1y);ctx.lineTo(p2x,p2y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#ffd166';ctx.font='10px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(`run=${x2-x1}`,(p1x+p2x)/2,p1y+14);
+    ctx.fillStyle='#a8ff78';ctx.textAlign='left';ctx.fillText(`rise=${y2-y1}`,p2x+5,(p1y+p2y)/2+4);
+  }
+}
+
+// ── CH2A NUMBER LINE ──────────────────────────────────────────────────────────
+let ineqType='lt';
+function setIneq(t,btn){ineqType=t;document.getElementById('ig0').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateIneq();}
+function updateIneq(){
+  const a=parseInt(document.getElementById('ineq-a').value);
+  document.getElementById('ineq-a-val').textContent=a;
+  const syms={lt:'<',lte:'≤',gt:'>',gte:'≥'};
+  const circ={lt:'Open circle (a not included)',lte:'Closed circle (a included)',gt:'Open circle (a not included)',gte:'Closed circle (a included)'};
+  const dir=(ineqType==='lt'||ineqType==='lte')?'Arrow points LEFT → −∞':'Arrow points RIGHT → +∞';
+  document.getElementById('ineq-info').innerHTML=`x ${syms[ineqType]} ${a}: all reals ${ineqType.startsWith('l')?'less than':'greater than'} ${a}.<br>${circ[ineqType]}. ${dir}.`;
+  drawIneqLine();
+}
+function drawIneqLine(){
+  const cv=document.getElementById('ineqCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d0d1b';ctx.fillRect(0,0,W,H);
+  const a=parseInt(document.getElementById('ineq-a').value),sc=38,cx=W/2,cy=H/2+4;
+  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(22,cy);ctx.lineTo(W-14,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W-14,cy);ctx.lineTo(W-23,cy-5);ctx.lineTo(W-23,cy+5);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.28)';ctx.fill();
+  for(let i=-6;i<=6;i++){const px=cx+i*sc;if(px<22||px>W-22)continue;ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,cy-5);ctx.lineTo(px,cy+5);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.38)';ctx.font='11px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(i,px,cy+17);}
+  const ax=cx+a*sc,isL=(ineqType==='lt'||ineqType==='lte'),isCl=(ineqType==='lte'||ineqType==='gte');
+  ctx.fillStyle='rgba(255,107,107,.2)';if(isL)ctx.fillRect(22,cy-11,ax-22,22);else ctx.fillRect(ax,cy-11,W-14-ax,22);
+  ctx.strokeStyle='#ff6b6b';ctx.lineWidth=3;ctx.beginPath();if(isL){ctx.moveTo(ax,cy);ctx.lineTo(28,cy);}else{ctx.moveTo(ax,cy);ctx.lineTo(W-28,cy);}ctx.stroke();
+  ctx.fillStyle='#ff6b6b';if(isL){ctx.beginPath();ctx.moveTo(25,cy);ctx.lineTo(37,cy-6);ctx.lineTo(37,cy+6);ctx.closePath();ctx.fill();}else{ctx.beginPath();ctx.moveTo(W-25,cy);ctx.lineTo(W-37,cy-6);ctx.lineTo(W-37,cy+6);ctx.closePath();ctx.fill();}
+  ctx.beginPath();ctx.arc(ax,cy,8,0,Math.PI*2);if(isCl){ctx.fillStyle='#ff6b6b';ctx.fill();}else{ctx.strokeStyle='#ff6b6b';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#0d0d1b';ctx.fill();}
+  ctx.fillStyle='#ff6b6b';ctx.font='bold 11px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(`a=${a}`,ax,cy-18);
+}
+
+// ── CH2B DOUBLE INEQUALITY ────────────────────────────────────────────────────
+let dLeft='lte',dRight='lt';
+function setDL(t,btn){dLeft=t;document.getElementById('ig2').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateDouble();}
+function setDR(t,btn){dRight=t;document.getElementById('ig3').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateDouble();}
+function updateDouble(){
+  const L=parseInt(document.getElementById('d-left').value),R=parseInt(document.getElementById('d-right').value);
+  document.getElementById('dl-val').textContent=L;document.getElementById('dr-val').textContent=R;
+  const lS=dLeft==='lte'?'≤':'<',rS=dRight==='lt'?'<':'≤';
+  document.getElementById('double-info').innerHTML=
+    `<span style="color:var(--accent1)">${L} ${lS} x ${rS} ${R}</span><br>`+
+    `Solution: x ∈ ${dLeft==='lte'?'[':'('}${L}, ${R}${dRight==='lte'?']':')'}<br>`+
+    `This is a <span style="color:var(--accent4)">bounded interval</span> — two constraints simultaneously.`;
+  drawDoubleIneq();
+}
+function drawDoubleIneq(){
+  const cv=document.getElementById('doubleIneqCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d0d1b';ctx.fillRect(0,0,W,H);
+  const L=parseInt(document.getElementById('d-left').value),R=parseInt(document.getElementById('d-right').value),sc=36,cx=W/2,cy=H/2+5;
+  ctx.strokeStyle='rgba(255,255,255,.26)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,cy);ctx.lineTo(W-14,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W-14,cy);ctx.lineTo(W-22,cy-5);ctx.lineTo(W-22,cy+5);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.26)';ctx.fill();
+  for(let i=-8;i<=8;i++){const px=cx+i*sc;if(px<18||px>W-18)continue;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,cy-5);ctx.lineTo(px,cy+5);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.36)';ctx.font='10px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(i,px,cy+16);}
+  const lx=cx+L*sc,rx=cx+R*sc;
+  ctx.fillStyle='rgba(0,229,255,.18)';ctx.fillRect(lx,cy-11,rx-lx,22);
+  ctx.strokeStyle='#00e5ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lx,cy);ctx.lineTo(rx,cy);ctx.stroke();
+  // left circle
+  ctx.beginPath();ctx.arc(lx,cy,8,0,Math.PI*2);if(dLeft==='lte'){ctx.fillStyle='#a8ff78';ctx.fill();}else{ctx.strokeStyle='#a8ff78';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#0d0d1b';ctx.fill();}
+  ctx.fillStyle='#a8ff78';ctx.font='bold 10px Space Mono,monospace';ctx.textAlign='center';ctx.fillText(`L=${L}`,lx,cy-18);
+  // right circle
+  ctx.beginPath();ctx.arc(rx,cy,8,0,Math.PI*2);if(dRight==='lte'){ctx.fillStyle='#ffd166';ctx.fill();}else{ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#0d0d1b';ctx.fill();}
+  ctx.fillStyle='#ffd166';ctx.textAlign='center';ctx.fillText(`R=${R}`,rx,cy-18);
+}
+
+// ── CH2C 2D HALF-PLANE ────────────────────────────────────────────────────────
+let ineqDir='below';
+function set2DIneq(dir,btn){
+  ineqDir=dir;document.getElementById('ig4').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.getElementById('twod-info').innerHTML=ineqDir==='below'
+    ?'Test point (0,0): 3(0)+2(0)=0 &lt; 6 ✓<br>So (0,0) is IN the solution region.<br><span style="color:var(--muted)">Dotted line = strict ineq. (&lt;)</span>'
+    :'Test point (0,0): 3(0)+2(0)=0 &gt; 6 ✗<br>So (0,0) is NOT in solution region.<br><span style="color:var(--muted)">Shade the OTHER half-plane.</span>';
+  draw2DIneq();
+}
+function draw2DIneq(){
+  const cv=document.getElementById('twoDCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2-20,cy=H/2,sc=34;
+  drawGrid(ctx,cx,cy,sc,W,H);
+  const mL=-3/2,bL=3,xL=(-cx/sc)-2,xR=(W-cx)/sc+2;
+  ctx.save();ctx.beginPath();
+  if(ineqDir==='below'){ctx.moveTo(0,H);ctx.lineTo(W,H);ctx.lineTo(cx+xR*sc,cy-(mL*xR+bL)*sc);ctx.lineTo(cx+xL*sc,cy-(mL*xL+bL)*sc);}
+  else{ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(cx+xR*sc,cy-(mL*xR+bL)*sc);ctx.lineTo(cx+xL*sc,cy-(mL*xL+bL)*sc);}
+  ctx.closePath();ctx.fillStyle='rgba(255,107,107,.13)';ctx.fill();ctx.restore();
+  ctx.strokeStyle='#ff6b6b';ctx.lineWidth=2.5;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(cx+xL*sc,cy-(mL*xL+bL)*sc);ctx.lineTo(cx+xR*sc,cy-(mL*xR+bL)*sc);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#ff6b6b';ctx.font='11px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('3x+2y=6',cx+12,cy-bL*sc-10);
+  const lx=ineqDir==='below'?cx+16:cx-90,ly=ineqDir==='below'?cy+55:cy-45;
+  ctx.fillStyle='rgba(255,107,107,.85)';ctx.font='bold 11px Space Mono,monospace';ctx.fillText(ineqDir==='below'?'3x+2y < 6 ← solution':'3x+2y > 6 ← solution',lx,ly);
+  // test point
+  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle=ineqDir==='below'?'#a8ff78':'#ff6b6b';ctx.fill();
+  ctx.fillStyle=ineqDir==='below'?'#a8ff78':'#ff6b6b';ctx.font='10px Space Mono,monospace';ctx.fillText(ineqDir==='below'?'(0,0) ✓':'(0,0) ✗',cx+9,cy-10);
+}
+
+// ── CH2D FEASIBLE REGION ──────────────────────────────────────────────────────
+const FC=[
+  {label:'x + y ≤ 8',   m:-1, b:8,  dir:'below',color:'#00e5ff',active:true},
+  {label:'2x + y ≤ 12', m:-2, b:12, dir:'below',color:'#a8ff78',active:true},
+  {label:'x ≥ 0',       vert:true,  a:0,dir:'right',color:'#ffd166',active:true},
+  {label:'y ≥ 0',       horiz:true, a:0,dir:'above',color:'#ff6b6b',active:true},
+];
+function buildFeasToggles(){
+  const el=document.getElementById('feas-toggles');if(!el)return;el.innerHTML='';
+  FC.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='ineq-btn'+(c.active?' active':'');
+    btn.style.cssText=`font-size:.7rem;text-align:left;display:flex;align-items:center;gap:.45rem;${c.active?`border-color:${c.color};color:${c.color}`:''}`;
+    btn.innerHTML=`<span style="width:9px;height:9px;border-radius:50%;background:${c.color};display:inline-block;flex-shrink:0"></span>${c.label}`;
+    btn.onclick=()=>{c.active=!c.active;btn.classList.toggle('active');btn.style.borderColor=c.active?c.color:'';btn.style.color=c.active?c.color:'';drawFeasible();};
+    el.appendChild(btn);
+  });
+}
+function drawFeasible(){
+  const cv=document.getElementById('feasCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d0d1b';ctx.fillRect(0,0,W,H);
+  const ox=80,oy=H-65,sc=38;
+  // grid (first-quadrant style)
+  ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){const px=ox+i*sc,py=oy-i*sc;ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(W,py);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ox-18,oy);ctx.lineTo(W-8,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,H-8);ctx.lineTo(ox,8);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.font='10px Space Mono,monospace';ctx.textAlign='center';
+  for(let i=0;i<=8;i++){const px=ox+i*sc,py=oy-i*sc;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,oy-3);ctx.lineTo(px,oy+3);ctx.stroke();ctx.fillText(i,px,oy+14);if(i>0){ctx.beginPath();ctx.moveTo(ox-3,py);ctx.lineTo(ox+3,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(i,ox-5,py+4);ctx.textAlign='center';}}
+  ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.moveTo(W-8,oy);ctx.lineTo(W-17,oy-5);ctx.lineTo(W-17,oy+5);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(ox,8);ctx.lineTo(ox-5,17);ctx.lineTo(ox+5,17);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.32)';ctx.font='11px Syne,sans-serif';ctx.fillText('x',W-6,oy-8);ctx.textAlign='left';ctx.fillText('y',ox+7,13);
+
+  // clip to Q1
+  ctx.save();ctx.beginPath();ctx.rect(ox,0,W-ox,oy);ctx.clip();
+  FC.forEach(c=>{
+    if(!c.active)return;
+    ctx.beginPath();
+    if(c.vert){const px=ox+c.a*sc;if(c.dir==='right')ctx.rect(px,0,W-px,oy);else ctx.rect(ox,0,px-ox,oy);}
+    else if(c.horiz){const py=oy-c.a*sc;if(c.dir==='above')ctx.rect(ox,0,W-ox,py);else ctx.rect(ox,py,W-ox,oy-py);}
+    else{const x0=0,xN=(W-ox)/sc+1;if(c.dir==='below'){ctx.moveTo(ox,oy);ctx.lineTo(W,oy);ctx.lineTo(ox+xN*sc,oy-c.b*sc-(oy-oy));
+      // y=c.m*x+c.b → py = oy-(c.m*x+c.b)*sc
+      ctx.moveTo(ox,oy);ctx.lineTo(W,oy);ctx.lineTo(ox+xN*sc,oy-(c.m*xN+c.b)*sc);ctx.lineTo(ox,oy-(c.m*0+c.b)*sc);}
+    else{ctx.moveTo(ox,0);ctx.lineTo(W,0);ctx.lineTo(ox+xN*sc,oy-(c.m*xN+c.b)*sc);ctx.lineTo(ox,oy-(c.m*0+c.b)*sc);}}
+    ctx.closePath();ctx.fillStyle=c.color+'20';ctx.fill();
+  });
+  // feasible polygon
+  const verts=[];
+  const a0=FC[0],a1=FC[1],a2=FC[2],a3=FC[3];
+  if(a0.active&&a1.active){verts.push([4,4]);}
+  if(a0.active&&a3.active){verts.push([8,0]);}
+  if(a1.active&&a3.active){verts.push([6,0]);}
+  if(a0.active&&a2.active){verts.push([0,8]);}
+  if(a2.active&&a3.active){verts.push([0,0]);}
+  if(verts.length>=3){
+    const mx=verts.reduce((s,v)=>s+v[0],0)/verts.length,my=verts.reduce((s,v)=>s+v[1],0)/verts.length;
+    verts.sort((a,b)=>Math.atan2(a[1]-my,a[0]-mx)-Math.atan2(b[1]-my,b[0]-mx));
+    ctx.beginPath();verts.forEach((v,i)=>{const px=ox+v[0]*sc,py=oy-v[1]*sc;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+    ctx.closePath();ctx.fillStyle='rgba(255,255,255,.09)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.stroke();
+    verts.forEach(v=>{const px=ox+v[0]*sc,py=oy-v[1]*sc;ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle='#ffd166';ctx.fill();ctx.fillStyle='#ffd166';ctx.font='bold 10px Space Mono,monospace';ctx.textAlign='left';ctx.fillText(`(${v[0]},${v[1]})`,px+7,py-5);});
+    const fpx=ox+mx*sc,fpy=oy-my*sc;ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px Syne,sans-serif';ctx.textAlign='center';ctx.fillText('Feasible',fpx,fpy);ctx.fillText('Region',fpx,fpy+13);
+  }
+  ctx.restore();
+  FC.forEach(c=>{
+    if(!c.active)return;ctx.strokeStyle=c.color;ctx.lineWidth=2;
+    if(c.vert){const px=ox+c.a*sc;ctx.beginPath();ctx.moveTo(px,8);ctx.lineTo(px,H-8);ctx.stroke();}
+    else if(c.horiz){const py=oy-c.a*sc;ctx.beginPath();ctx.moveTo(ox-8,py);ctx.lineTo(W-8,py);ctx.stroke();}
+    else{const xN=(W-ox)/sc+1;ctx.beginPath();ctx.moveTo(ox,oy-c.b*sc);ctx.lineTo(ox+xN*sc,oy-(c.m*xN+c.b)*sc);ctx.stroke();}
+    ctx.fillStyle=c.color;ctx.font='10px Space Mono,monospace';ctx.textAlign='left';
+    if(!c.vert&&!c.horiz){const lx=3;ctx.fillText(c.label,ox+lx*sc,oy-(c.m*lx+c.b)*sc-8);}
+  });
+}
+
+// ── CH3A SYSTEM ───────────────────────────────────────────────────────────────
+let sysType='independent',eqVis=[true,true],sysAF=0,sysRAF=null;
+function setSysType(t,btn){
+  sysType=t;document.getElementById('sys-type-group').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const cfg={
+    independent:{e1:'2x + y = 15',e2:'3x − y = 5',steps:'From eq2: y=3x−5<br>Into eq1: 2x+(3x−5)=15<br>→ 5x=20 → <span style="color:var(--accent4)">x=4</span><br>→ y=3(4)−5=<span style="color:var(--accent4)">7</span>',sol:'(4, 7)',verify:'2(4)+7=15 ✓ &nbsp; 3(4)−7=5 ✓'},
+    parallel:{e1:'x + y = 4',e2:'x + y = −2',steps:'Eq1: y=−x+4<br>Eq2: y=−x−2<br><span style="color:var(--accent2)">Same slope, different b</span><br>→ No intersection → No solution',sol:'No Solution',verify:'Parallel lines never meet'},
+    coincident:{e1:'2x + y = 6',e2:'4x + 2y = 12',steps:'Eq2 = 2 × Eq1<br>Both lines are <span style="color:var(--accent4)">identical</span><br>→ Infinite solutions<br>Any point (x, 6−2x) works',sol:'∞ Solutions',verify:'Every (x, 6−2x) satisfies both'}
+  };
+  const c=cfg[t];
+  document.getElementById('sys-eq1-lbl').textContent=c.e1;document.getElementById('sys-eq2-lbl').textContent=c.e2;
+  document.getElementById('sys-steps-box').innerHTML=c.steps;
+  document.getElementById('sys-sol-badge').innerHTML=`<div class="sol-label">Solution</div><div class="sol-val">${c.sol}</div><div style="font-family:'Space Mono',monospace;font-size:.67rem;color:var(--muted);margin-top:.28rem;">${c.verify}</div>`;
+  document.getElementById('sys-info').innerHTML={independent:'<span style="color:var(--accent3)">Independent:</span> One unique solution. Lines cross at exactly one point.',parallel:'<span style="color:var(--accent2)">Inconsistent:</span> No solution. Same slope, different intercepts — parallel.',coincident:'<span style="color:var(--accent4)">Dependent:</span> Infinite solutions. Lines are identical — one is a multiple of the other.'}[t];
+  if(sysRAF)cancelAnimationFrame(sysRAF);
+  drawSystem();
+}
+function toggleEq(i,el){eqVis[i]=!eqVis[i];el.style.opacity=eqVis[i]?'1':'0.32';drawSystem();}
+function drawSystem(){
+  const cv=document.getElementById('sysCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2-20,cy=H/2+30,sc=33;
+  drawGrid(ctx,cx,cy,sc,W,H);
+  let lines;
+  if(sysType==='independent')lines=[{m:-2,b:15,c:'#00e5ff'},{m:3,b:-5,c:'#ff6b6b'}];
+  else if(sysType==='parallel')lines=[{m:-1,b:4,c:'#00e5ff'},{m:-1,b:-2,c:'#ff6b6b'}];
+  else lines=[{m:-2,b:6,c:'#00e5ff'},{m:-2,b:6,c:'rgba(168,255,120,.8)'}];
+  lines.forEach((ln,i)=>{
+    if(!eqVis[i])return;ctx.strokeStyle=ln.c;ctx.lineWidth=2.5;
+    if(sysType==='coincident'&&i===1)ctx.setLineDash([7,5]);
+    drawLine(ctx,cx,cy,sc,ln.m,ln.b,ln.c,2.5,W,H);ctx.setLineDash([]);
+  });
+  if(sysType==='independent'&&eqVis[0]&&eqVis[1]){
+    const ix=4,iy=7,px=cx+ix*sc,py=cy-iy*sc;
+    sysAF=(sysAF+1)%120;const pulse=Math.sin(sysAF*Math.PI/60)*.4+.6;
+    ctx.beginPath();ctx.arc(px,py,15*pulse,0,Math.PI*2);ctx.strokeStyle=`rgba(255,209,102,${.28*pulse})`;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fillStyle='#ffd166';ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.font='bold 11px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('(4, 7)',px+10,py-10);
+    ctx.strokeStyle='rgba(255,209,102,.28)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(cx,py);ctx.stroke();ctx.setLineDash([]);
+    sysRAF=requestAnimationFrame(drawSystem);
+  }
+  if(sysType==='parallel'){ctx.fillStyle='rgba(255,107,107,.6)';ctx.font='12px Syne,sans-serif';ctx.textAlign='center';ctx.fillText('No intersection → No solution',cx,cy-80);}
+  if(sysType==='coincident'){ctx.fillStyle='rgba(168,255,120,.6)';ctx.font='12px Syne,sans-serif';ctx.textAlign='center';ctx.fillText('Lines overlap → ∞ solutions',cx,cy-80);}
+}
+
+// ── CH3B MATRIX ───────────────────────────────────────────────────────────────
+let matType='2x2';
+function setMatrix(t,btn){matType=t;document.getElementById('mat-type-group').querySelectorAll('.ineq-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');drawMatrix();}
+function drawMatrix(){
+  const cv=document.getElementById('matrixCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d0d1b';ctx.fillRect(0,0,W,H);
+  const is2=matType==='2x2';
+  function bracket(x,y,rows,cols,cw,ch,data,color){
+    const bW=cols*cw+16,bH=rows*ch+12;
+    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x+8,y);ctx.lineTo(x,y);ctx.lineTo(x,y+bH);ctx.lineTo(x+8,y+bH);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+bW-8,y);ctx.lineTo(x+bW,y);ctx.lineTo(x+bW,y+bH);ctx.lineTo(x+bW-8,y+bH);ctx.stroke();
+    ctx.fillStyle=color;ctx.font='13px Space Mono,monospace';ctx.textAlign='center';
+    data.forEach((row,r)=>row.forEach((v,c)=>ctx.fillText(v,x+12+c*cw+cw/2,y+11+r*ch+ch/2)));
+    return bW;
+  }
+  if(is2){
+    ctx.fillStyle='#00e5ff';ctx.font='bold 13px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('System:',22,44);
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('3x + 4y = 7',50,68);ctx.fillText('4x − 2y = 5',50,90);
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='18px Syne';ctx.textAlign='center';ctx.fillText('→',W/2,165);
+    bracket(22,185,2,2,38,30,[['3','4'],['4','−2']],'#00e5ff');
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='18px Syne';ctx.fillText('·',148,216);
+    bracket(158,185,2,1,30,30,[['x'],['y']],'#a8ff78');
+    ctx.fillText('=',205,216);bracket(218,185,2,1,30,30,[['7'],['5']],'#ffd166');
+    ctx.fillStyle='#00e5ff';ctx.font='bold 12px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('Augmented Matrix:',22,262);
+    bracket(22,273,2,3,36,30,[['3','4','7'],['4','−2','5']],'rgba(255,255,255,.85)');
+    ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(22+12+2*36+18,273);ctx.lineTo(22+12+2*36+18,273+72);ctx.stroke();ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle='#00e5ff';ctx.font='bold 12px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('System (3×3):',22,38);
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='12px Space Mono,monospace';
+    ctx.fillText(' 3x −  y −  z = 0',50,60);ctx.fillText(' x  +  y      = 5',50,80);ctx.fillText('2x      − 3z = 2',50,100);
+    ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='18px Syne';ctx.textAlign='center';ctx.fillText('→',W/2-10,148);
+    bracket(14,162,3,3,36,26,[['3','−1','−1'],['1','1','0'],['2','0','−3']],'#00e5ff');
+    ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillText('·',154,188);
+    bracket(164,162,3,1,28,26,[['x'],['y'],['z']],'#a8ff78');
+    ctx.fillText('=',214,188);bracket(226,162,3,1,28,26,[['0'],['5'],['2']],'#ffd166');
+    ctx.fillStyle='#00e5ff';ctx.font='bold 11px Space Mono,monospace';ctx.textAlign='left';ctx.fillText('Augmented:',14,272);
+    bracket(14,282,3,4,34,24,[['3','−1','−1','0'],['1','1','0','5'],['2','0','−3','2']],'rgba(255,255,255,.85)');
+    ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(14+12+3*34+17,282);ctx.lineTo(14+12+3*34+17,282+76);ctx.stroke();ctx.setLineDash([]);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  updateLinear();updateHV();updateTP();
+});
+</script>
+</body>
+</html>
